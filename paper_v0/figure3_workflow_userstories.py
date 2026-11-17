@@ -306,6 +306,39 @@ FIGURE 3: CARD CATALOG USER STORIES
     print(f"Figure 3 saved to: {output_file}\n")
     print(figure3)
     render_figure(figure3, Path("paper_v0/v0.4/figure3_userstories"))
+    render_side_by_side([panel_a, panel_b, panel_c], Path("paper_v0/v0.4/figure3_userstories_side_by_side"))
+
+
+def render_side_by_side(panels: list[str], out_stem: Path, gap_chars: int = 4) -> None:
+    """Render the panels as three top-aligned columns so the figure fits on one page.
+
+    Args:
+        panels: Panel texts, left to right.
+        out_stem: Output path without extension; writes .pdf and a 300 dpi .png.
+        gap_chars: Blank columns between panels, in character widths.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.font_manager import FontProperties
+
+    size = 7
+    char_in = size * 0.6 / 72  # Menlo advance ~0.6 em
+    line_in = size * 1.18 * 1.2 / 72
+    blocks = [p.strip("\n").splitlines() for p in panels]
+    col_chars = max(len(line) for b in blocks for line in b)
+    width_in = len(blocks) * col_chars * char_in + (len(blocks) - 1) * gap_chars * char_in + 0.4
+    height_in = max(len(b) for b in blocks) * line_in + 1
+    mono = FontProperties(fname="/System/Library/Fonts/Menlo.ttc", size=size)
+    fig = plt.figure(figsize=(width_in, height_in))
+    for i, block in enumerate(blocks):
+        x_in = 0.2 + i * (col_chars + gap_chars) * char_in
+        fig.text(x_in / width_in, 1 - 0.2 / height_in, "\n".join(block), fontproperties=mono,
+                 va="top", ha="left", linespacing=1.18)
+    for ext in ("pdf", "png"):
+        fig.savefig(f"{out_stem}.{ext}", dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.2)
+    plt.close(fig)
+    print(f"Figure 3 (side by side) rendered to: {out_stem}.pdf / .png")
 
 
 def render_figure(text: str, out_stem: Path) -> None:
