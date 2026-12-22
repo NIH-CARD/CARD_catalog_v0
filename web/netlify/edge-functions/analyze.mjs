@@ -1,7 +1,11 @@
 // An Edge Function, not a regular one: regular functions had their stream closed
 // after ~30s, cutting long analyses off mid-sentence.
 // A changed ANTHROPIC_API_KEY in Netlify only takes effect after a new deploy.
-export const config = { path: "/api/analyze" };
+// rateLimit is Netlify-specific: 10 requests a minute per IP address.
+export const config = {
+  path: "/api/analyze",
+  rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] },
+};
 
 const MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS = 4000;
@@ -301,7 +305,7 @@ Be direct and specific - name real values, real counts, and real comparisons.`;
   }
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
   }
@@ -352,6 +356,15 @@ export default async (req) => {
       messages: [{ role: "user", content: prompt }],
     }),
   });
+
+  // Request log: no IP address or prompt text. Country comes from Netlify, so it is null elsewhere.
+  console.log(JSON.stringify({
+    event: "ai_analysis",
+    type,
+    country: context?.geo?.country?.code ?? null,
+    promptChars: prompt.length,
+    status: anthropicResp.status,
+  }));
 
   if (!anthropicResp.ok) {
     const err = await anthropicResp.text();

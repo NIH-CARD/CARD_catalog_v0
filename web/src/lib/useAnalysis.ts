@@ -26,7 +26,9 @@ export function useAnalysis() {
       });
 
       if (!response.ok) {
-        const err = await response.json().catch(() => ({ error: response.statusText }));
+        // The host's rate limiter answers 429 without our JSON body.
+        const fallback = response.status === 429 ? "Too many requests. Please wait a minute and try again." : response.statusText;
+        const err = await response.json().catch(() => ({ error: fallback }));
         throw new Error(err.error ?? "Analysis failed");
       }
 
