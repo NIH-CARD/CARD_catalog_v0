@@ -1,5 +1,6 @@
 // An Edge Function, not a regular one: regular functions had their stream closed
 // after ~30s, cutting long analyses off mid-sentence.
+// A changed ANTHROPIC_API_KEY in Netlify only takes effect after a new deploy.
 export const config = { path: "/api/analyze" };
 
 const MODEL = "claude-sonnet-4-6";
