@@ -5,7 +5,7 @@ function netlifyFunctionsPlugin() {
         name: "netlify-functions",
         configureServer: function (server) {
             server.middlewares.use(function (req, res, next) {
-                if (req.url !== "/.netlify/functions/analyze") {
+                if (req.url !== "/api/analyze") {
                     next();
                     return;
                 }
@@ -13,11 +13,12 @@ function netlifyFunctionsPlugin() {
                 req.on("data", function (chunk) { return chunks.push(chunk); });
                 req.on("end", function () {
                     var body = Buffer.concat(chunks);
-                    import("./netlify/functions/analyze.mjs")
+                    // @ts-ignore — no declaration file; type is asserted below
+                    import("./netlify/edge-functions/analyze.mjs")
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         .then(function (_a) {
                         var fn = _a.default;
-                        var webReq = new Request("http://localhost/.netlify/functions/analyze", {
+                        var webReq = new Request("http://localhost/api/analyze", {
                             method: req.method,
                             headers: Object.fromEntries(Object.entries(req.headers).filter(function (_a) {
                                 var k = _a[0];

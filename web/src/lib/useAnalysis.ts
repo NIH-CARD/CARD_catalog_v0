@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { readAnalysisStream } from "./analysisStream";
 
 export type AnalysisType = "resources" | "publications" | "code" | "cellular_models" | "pub_datasets" | "cross_table";
 
@@ -18,7 +19,7 @@ export function useAnalysis() {
     setText("");
 
     try {
-      const response = await fetch("/.netlify/functions/analyze", {
+      const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, rows, filteredCount, totalCount }),
@@ -29,35 +30,7 @@ export function useAnalysis() {
         throw new Error(err.error ?? "Analysis failed");
       }
 
-      const reader = response.body!.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const payload = line.slice(6).trim();
-          if (payload === "[DONE]") continue;
-          try {
-            const parsed = JSON.parse(payload);
-            if (
-              parsed.type === "content_block_delta" &&
-              parsed.delta?.type === "text_delta"
-            ) {
-              setText((prev) => prev + parsed.delta.text);
-            }
-          } catch {
-            // skip malformed SSE lines
-          }
-        }
-      }
+      await readAnalysisStream(response.body!, (chunk) => setText((prev) => prev + chunk));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed");
     } finally {

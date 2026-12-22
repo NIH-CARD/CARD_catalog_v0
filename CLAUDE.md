@@ -19,7 +19,7 @@ CARD_catalog_v0/
 │   │   └── components/        # DataTable, FilterRail, PageShell, Chips, KnowledgeGraph, AnalysisPanel, ExportButton
 │   ├── scripts/sync-data.sh   # Copies latest tables/final/*.tsv (+ a few tables/ root + logos) into public/data/ — rerun after pipeline outputs change
 │   ├── backend/main.py        # FastAPI stub: POST /api/analyze proxies Anthropic (keeps API key off browser)
-│   └── netlify/functions/     # analyze.mjs — Netlify function alternative to backend/ for the same AI-analysis proxy
+│   └── netlify/edge-functions/ # analyze.mjs (/api/analyze) — Netlify Edge Function alternative to backend/ for the same AI-analysis proxy
 ├── app/                       # LEGACY — Streamlit v0 app, not deployed
 │   ├── Home.py
 │   ├── config.py            # DATA_FILES_PTRS, TABLES_DIR, HITS_DIR

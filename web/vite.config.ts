@@ -9,7 +9,7 @@ function netlifyFunctionsPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(
         (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-          if (req.url !== "/.netlify/functions/analyze") { next(); return; }
+          if (req.url !== "/api/analyze") { next(); return; }
 
           const chunks: Buffer[] = [];
           req.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -17,11 +17,11 @@ function netlifyFunctionsPlugin(): Plugin {
             const body = Buffer.concat(chunks);
 
             // @ts-ignore — no declaration file; type is asserted below
-            import("./netlify/functions/analyze.mjs")
+            import("./netlify/edge-functions/analyze.mjs")
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               .then(({ default: fn }: { default: (r: Request) => Promise<Response> }) => {
                 const webReq = new Request(
-                  "http://localhost/.netlify/functions/analyze",
+                  "http://localhost/api/analyze",
                   {
                     method: req.method,
                     headers: Object.fromEntries(
