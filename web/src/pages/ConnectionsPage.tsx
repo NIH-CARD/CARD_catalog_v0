@@ -736,21 +736,24 @@ export function ConnectionsPage() {
     return cols;
   }, [dagEdges, baseTable]);
 
-  const [frozen, setFrozen] = useState<{ rows: Row[]; report: string } | null>(null);
+  const [frozen, setFrozen] = useState<{ rows: Row[]; report: string; buildFullReport: () => string } | null>(null);
 
   function freezeTable() {
     const query = `## Query\n\n\`\`\`sql\n${sql}\n\`\`\``;
     const baseline = buildBaselineSummary(stats, baselineColumns);
     const macro = buildMacroSummary(wideRows, macroColumns);
-    const counts = buildValueCountsReport(
-      wideRows,
-      valueCountsColumns,
-      dagEdges.map((e) => e.table),
-      15,
-      baseTable === "Publications" ? "Publications" : `${baseTable} rows`,
-    );
-    const report = [query, baseline, macro, counts].filter(Boolean).join("\n\n");
-    setFrozen({ rows: wideRows, report });
+    // Top 15 values per column on screen and in the AI prompt; the download lists every value.
+    const buildReport = (topN: number) => {
+      const counts = buildValueCountsReport(
+        wideRows,
+        valueCountsColumns,
+        dagEdges.map((e) => e.table),
+        topN,
+        baseTable === "Publications" ? "Publications" : `${baseTable} rows`,
+      );
+      return [query, baseline, macro, counts].filter(Boolean).join("\n\n");
+    };
+    setFrozen({ rows: wideRows, report: buildReport(15), buildFullReport: () => buildReport(Infinity) });
   }
 
   const availableTables = ALL_TABLES.filter((t) => t !== baseTable && !dagEdges.some((e) => e.table === t));
@@ -911,10 +914,10 @@ export function ConnectionsPage() {
               </span>
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => downloadMarkdown("cross_table_report.md", frozen.report)}
+                  onClick={() => downloadMarkdown("cross_table_report.md", frozen.buildFullReport())}
                   className="text-xs text-accent hover:underline"
                 >
-                  ↓ Download report.md
+                  ↓ Download full report.md
                 </button>
                 <button onClick={() => setFrozen(null)} className="text-xs text-slate-400 hover:text-slate-700">
                   ✕ Unfreeze

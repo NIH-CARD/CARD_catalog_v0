@@ -64,7 +64,8 @@ export function AnalysisPanel<T extends object>({
 }: Props<T>) {
   const [open, setOpen] = useState(false);
   const { text, loading, error, analyze } = useAnalysis();
-  const signedText = text ? text + AI_SIGNATURE : "";
+  // An incomplete analysis says so in the downloaded file too, not only on screen.
+  const signedText = text ? (error ? `> ⚠️ ${error}\n\n` : "") + text + AI_SIGNATURE : "";
 
   const handleAnalyze = () => {
     const sample = prepare(filtered.slice(0, maxRows));

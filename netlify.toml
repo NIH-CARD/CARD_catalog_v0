@@ -2,6 +2,7 @@
   base    = "web"
   command = "npm ci && npm run sync-data && npm run build"
   publish = "dist"
+  edge_functions = "netlify/edge-functions"
 
 [build.environment]
   # Pinned so `npm ci` validates package-lock.json (lockfileVersion 3, with
@@ -13,9 +14,6 @@
   # not an older LTS like 20 (EOL April 2026) - to match the locally-tested
   # environment and stay on an actively-supported release.
   NODE_VERSION = "24"
-
-[functions]
-  directory = "netlify/functions"
 
 # SPA routing — let React Router handle all paths
 [[redirects]]
