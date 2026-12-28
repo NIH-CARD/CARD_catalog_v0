@@ -138,6 +138,7 @@ Stages are independently restartable — if a run fails, re-running skips stages
 | [`docs/conventions.md`](docs/conventions.md) | Coding conventions for contributors and AI agents |
 | [`docs/pipeline_diagram.md`](docs/pipeline_diagram.md) | Visual pipeline diagram |
 | [`docs/CARD_Catalog_Schema.md`](docs/CARD_Catalog_Schema.md) | Table/column schema reference |
+| [`api/README.md`](api/README.md) | HTTP API: endpoints, filters, curl/Python/R examples |
 | [`web/README.md`](web/README.md) | React app setup, routes, file layout |
 
 Full Sphinx docs: https://nih-card.github.io/CARD_catalog_v0 *(requires GitHub Pages to be enabled)*
@@ -154,8 +155,8 @@ CARD_catalog_v0/
 ├── scrapers/                # Raw scrapers (publications, GitHub)
 ├── web/                     # LIVE APP — React + Vite + TypeScript, Netlify-deployed
 │   ├── src/pages/           # PublicationsPage, ResourcesPage, CodePage, AnnotationsPage, CellularModelsPage, …
-│   ├── scripts/sync-data.sh # Copies latest tables/final/*.tsv into public/data/
-│   └── backend/             # FastAPI stub proxying Anthropic for AI-analysis features
+│   └── scripts/sync-data.sh # Copies latest tables/final/*.tsv into public/data/
+├── api/                     # Read-only HTTP API (FastAPI + DuckDB), not hosted yet
 ├── app/                     # LEGACY — Streamlit v0 app, not deployed
 │   ├── Home.py
 │   ├── pages/
@@ -175,7 +176,7 @@ CARD_catalog_v0/
 
 | Variable | Required by | Notes |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | `repo_analysis`, `pub_datasets`, `pub_supplementary`, `pub_grants`, `pub_software`, `page_navigation`, `web/backend` AI-analysis proxy | All AI stages use Anthropic models |
+| `ANTHROPIC_API_KEY` | `repo_analysis`, `pub_datasets`, `pub_supplementary`, `pub_grants`, `pub_software`, `page_navigation`, web app AI-analysis proxy (Netlify edge function) | All AI stages use Anthropic models |
 | `GITHUB_TOKEN` | `github_search` | Required for GitHub scraping |
 | `NCBI_API_KEY` | `pubmed_search` | Optional; raises rate limit from 3/s to 10/s |
 | `PAPERCLIP_API_KEY` | `pubmed_search --query-method paperclip` | Paperclip agentic literature search |

@@ -51,8 +51,7 @@ saved query for "ROSMAP publications from the last year" stays current as new
 publications are ingested.
 
 ### 3. A chat interface that's aware of saved content
-The Catalog already has an AI-analysis feature (`web/backend/main.py`,
-`web/netlify/functions/analyze.mjs`) that can summarize a single row or a small
+The Catalog already has an AI-analysis feature (`web/netlify/edge-functions/analyze.mjs`) that can summarize a single row or a small
 selection. This extends that idea: a more open-ended chat that can be pointed at a
 saved query/table by name ("summarize what's changed in `pietro/rosmap-recent` since
 last month," "what resources in `pietro/high-fair-datasets` are missing a DOI") and

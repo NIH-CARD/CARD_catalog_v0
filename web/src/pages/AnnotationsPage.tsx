@@ -23,6 +23,19 @@ import {
   loadSupplementary,
 } from "../lib/loaders";
 import { pmcidFrom } from "../lib/loadPublications";
+import {
+  DATASET_FACETS,
+  DATASET_SEARCH_FIELDS,
+  filterRows,
+  SUPPLEMENTARY_FACETS,
+  SUPPLEMENTARY_SEARCH_FIELDS,
+  GRANT_FACETS,
+  GRANT_SEARCH_FIELDS,
+  SOFTWARE_FACETS,
+  SOFTWARE_SEARCH_FIELDS,
+  MODEL_FACETS,
+  MODEL_SEARCH_FIELDS,
+} from "../lib/pageFilters";
 import { useFacets } from "../lib/useFacets";
 import type {
   FacetSpec,
@@ -91,17 +104,7 @@ function SubNav() {
 // Datasets sub-page
 // ---------------------------------------------------------------------------
 
-const DS_FACETS: readonly FacetSpec<PubDataset>[] = [
-  { field: "data_repository", label: "Data Repository", multivalue: false },
-  { field: "citation_type", label: "Citation Type", multivalue: false },
-  { field: "dataset_keywords", label: "Keywords", multivalue: true, delimiter: "," },
-];
-const DS_SEARCH: (keyof PubDataset & string)[] = [
-  "dataset_identifier",
-  "dataset_context_from_paper",
-  "dataset_keywords",
-  "pub_title",
-];
+const DS_FACETS = DATASET_FACETS;
 
 const dsCol = createColumnHelper<PubDataset>();
 
@@ -125,14 +128,10 @@ function DatasetsTab() {
     return rows.filter((r) => pmcidFrom(r.source_url) === pmcFilter);
   }, [rows, pmcFilter]);
 
-  const filtered = useMemo(() => {
-    return scoped.filter((r) => {
-      for (const spec of DS_FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, DS_SEARCH, query);
-    });
-  }, [scoped, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(scoped, DS_FACETS, DATASET_SEARCH_FIELDS, selections, query),
+    [scoped, selections, query],
+  );
 
   const columns = useMemo(
     () => [
@@ -280,17 +279,7 @@ function DatasetsTab() {
 // Supplementary sub-page
 // ---------------------------------------------------------------------------
 
-const SP_FACETS: readonly FacetSpec<Supplementary>[] = [
-  { field: "file_extension", label: "Extension", multivalue: false },
-  { field: "content_type", label: "Content Type", multivalue: false },
-  { field: "source_section", label: "Source Section", multivalue: false },
-];
-const SP_SEARCH: (keyof Supplementary & string)[] = [
-  "title",
-  "caption",
-  "description",
-  "link",
-];
+const SP_FACETS = SUPPLEMENTARY_FACETS;
 const spCol = createColumnHelper<Supplementary>();
 
 function SupplementaryTab() {
@@ -313,14 +302,10 @@ function SupplementaryTab() {
     return rows.filter((r) => pmcidFrom(r.source_url) === pmcFilter);
   }, [rows, pmcFilter]);
 
-  const filtered = useMemo(() => {
-    return scoped.filter((r) => {
-      for (const spec of SP_FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, SP_SEARCH, query);
-    });
-  }, [scoped, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(scoped, SP_FACETS, SUPPLEMENTARY_SEARCH_FIELDS, selections, query),
+    [scoped, selections, query],
+  );
 
   const columns = useMemo(
     () => [
@@ -453,17 +438,7 @@ function SupplementaryTab() {
 // Grants sub-page
 // ---------------------------------------------------------------------------
 
-const GR_FACETS: readonly FacetSpec<PubGrant>[] = [
-  { field: "funder_name", label: "Funder", multivalue: false },
-  { field: "grant_number", label: "Grant Number", multivalue: false },
-  { field: "recipient", label: "Recipient", multivalue: false },
-];
-const GR_SEARCH: (keyof PubGrant & string)[] = [
-  "funder_name",
-  "grant_number",
-  "recipient",
-  "funding_context_from_paper",
-];
+const GR_FACETS = GRANT_FACETS;
 const grCol = createColumnHelper<PubGrant>();
 
 function GrantsTab() {
@@ -486,14 +461,10 @@ function GrantsTab() {
     return rows.filter((r) => pmcidFrom(r.source_url) === pmcFilter);
   }, [rows, pmcFilter]);
 
-  const filtered = useMemo(() => {
-    return scoped.filter((r) => {
-      for (const spec of GR_FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, GR_SEARCH, query);
-    });
-  }, [scoped, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(scoped, GR_FACETS, GRANT_SEARCH_FIELDS, selections, query),
+    [scoped, selections, query],
+  );
 
   const columns = useMemo(
     () => [
@@ -835,17 +806,7 @@ function SciliteTab() {
 // Software sub-page
 // ---------------------------------------------------------------------------
 
-const SW_FACETS: readonly FacetSpec<PubSoftware>[] = [
-  { field: "software_name", label: "Software", multivalue: false },
-  { field: "version", label: "Version", multivalue: false },
-  { field: "mention_type", label: "Mention Type", multivalue: false },
-];
-const SW_SEARCH: (keyof PubSoftware & string)[] = [
-  "software_name",
-  "version",
-  "mention_type",
-  "context_from_paper",
-];
+const SW_FACETS = SOFTWARE_FACETS;
 const swCol = createColumnHelper<PubSoftware>();
 
 function SoftwareTab() {
@@ -868,14 +829,10 @@ function SoftwareTab() {
     return rows.filter((r) => pmcidFrom(r.source_url) === pmcFilter);
   }, [rows, pmcFilter]);
 
-  const filtered = useMemo(() => {
-    return scoped.filter((r) => {
-      for (const spec of SW_FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, SW_SEARCH, query);
-    });
-  }, [scoped, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(scoped, SW_FACETS, SOFTWARE_SEARCH_FIELDS, selections, query),
+    [scoped, selections, query],
+  );
 
   const columns = useMemo(
     () => [
@@ -998,17 +955,7 @@ function SoftwareTab() {
 // Models sub-page
 // ---------------------------------------------------------------------------
 
-const MD_FACETS: readonly FacetSpec<PubModel>[] = [
-  { field: "model_name", label: "Model", multivalue: false },
-  { field: "version", label: "Version", multivalue: false },
-  { field: "mention_type", label: "Mention Type", multivalue: false },
-];
-const MD_SEARCH: (keyof PubModel & string)[] = [
-  "model_name",
-  "version",
-  "mention_type",
-  "context_from_paper",
-];
+const MD_FACETS = MODEL_FACETS;
 const mdCol = createColumnHelper<PubModel>();
 
 function ModelsTab() {
@@ -1031,14 +978,10 @@ function ModelsTab() {
     return rows.filter((r) => pmcidFrom(r.source_url) === pmcFilter);
   }, [rows, pmcFilter]);
 
-  const filtered = useMemo(() => {
-    return scoped.filter((r) => {
-      for (const spec of MD_FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, MD_SEARCH, query);
-    });
-  }, [scoped, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(scoped, MD_FACETS, MODEL_SEARCH_FIELDS, selections, query),
+    [scoped, selections, query],
+  );
 
   const columns = useMemo(
     () => [

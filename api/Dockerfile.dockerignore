@@ -1,0 +1,16 @@
+# Allowlist: only the API code and the tables it serves
+**
+!api/requirements.txt
+!api/*.py
+!api/schema.sql
+!tables/resources-inventory-*
+!tables/resource_ids.tsv
+!tables/*_synonyms.json
+!tables/final/misc_publications_*.tsv
+!tables/final/gits_to_reannotate_completed_*.tsv
+!tables/final/cellular_models_*.tsv
+!tables/final/pub_datasets_*.tsv
+!tables/final/pub_supplementary_*.tsv
+!tables/final/pub_grants_*.tsv
+!tables/final/pub_software_*.tsv
+!tables/final/pub_models_*.tsv

@@ -137,8 +137,9 @@ CARD_catalog_v0/
 │
 ├── web/                     # LIVE APP — React + Vite + TypeScript, Netlify-deployed
 │   ├── src/pages/
-│   ├── scripts/sync-data.sh # Copies latest tables/final/*.tsv into public/data/
-│   └── backend/             # FastAPI stub proxying Anthropic for AI-analysis features
+│   └── scripts/sync-data.sh # Copies latest tables/final/*.tsv into public/data/
+│
+├── api/                     # Read-only HTTP API (FastAPI + DuckDB), not hosted yet
 │
 ├── app/                     # LEGACY — Streamlit v0 app, not deployed
 │   ├── Home.py
@@ -188,7 +189,7 @@ The React app (`web/`) reads pre-generated TSVs from `web/public/data/`, refresh
 | NCBI Entrez API | `pubmed_search.py` | Free; NCBI API key raises rate limits |
 | GitHub REST API | `github_search.py` | Requires `GITHUB_TOKEN` |
 | Europe PMC SciLite API | `scilite.py` | Free, no key required |
-| Anthropic API | `repo_analysis.py`, `pub_datasets.py`, `pub_supplementary.py`, `pub_grants.py`, `pub_software.py`, `page_navigation.py`, `web/backend` AI-analysis proxy | `ANTHROPIC_API_KEY` |
+| Anthropic API | `repo_analysis.py`, `pub_datasets.py`, `pub_supplementary.py`, `pub_grants.py`, `pub_software.py`, `page_navigation.py`, web app AI-analysis proxy (Netlify edge function) | `ANTHROPIC_API_KEY` |
 | `data_gatherer` (pip) | `pub_metadata_shared.py`, `pub_datasets.py`, `pub_supplementary.py`, `pub_grants.py`, `pub_software.py`, `page_navigation.py` | VIDA-NYU internal package, install from GitHub |
 | Firefox + geckodriver | `page_navigation.py` | For browser automation; profile auth required |
 

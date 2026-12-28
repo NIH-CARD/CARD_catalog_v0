@@ -91,3 +91,6 @@ prompts/validate_fetched_publications/fulltext_batch_**
 # Zenodo data package (built by paper_v0/build_zenodo_release.py)
 paper_v0/zenodo_release/
 scrapers/recheck_fair_compliance.py
+
+# API database (built by api/build_db.py)
+api/catalog.duckdb*

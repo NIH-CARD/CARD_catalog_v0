@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnalysisPanel } from "../components/AnalysisPanel";
+import { CopyApiLinkButton } from "../components/CopyApiLinkButton";
 import { ExportButton } from "../components/ExportButton";
 import { BrowseCard, BrowseGrid, Field, Section } from "../components/BrowseCard";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -12,7 +13,6 @@ import { InfoList } from "../components/HoverInfo";
 import { KnowledgeGraph } from "../components/KnowledgeGraph";
 import { PageShell } from "../components/PageShell";
 import { TrendsChart, type TrendsFilterProps } from "../components/TrendsChart";
-import { matchesFacet, matchesQuery } from "../lib/filter";
 import {
   loadPubDatasets,
   loadPublications,
@@ -25,23 +25,17 @@ import {
   PAPER_GRAPH_FIELD_OPTIONS,
   type GraphPublication,
 } from "../lib/paperGraph";
+import { filterRows, PUBLICATION_FACETS, PUBLICATION_SEARCH_FIELDS } from "../lib/pageFilters";
 import { useFacets } from "../lib/useFacets";
 import type {
-  FacetSpec,
   PubDataset,
   Publication,
   SciLiteAnnotation,
   Supplementary,
 } from "../types";
 
-const SEARCH_FIELDS: (keyof GraphPublication & string)[] = [
-  "Title",
-  "Abstract",
-  "Authors",
-  "Keywords",
-  "Resource Name",
-];
-
+// Paper-grounded facets: publication metadata
+const FACETS = PUBLICATION_FACETS;
 const GRAPH_FIELD_OPTIONS = PAPER_GRAPH_FIELD_OPTIONS;
 
 const col = createColumnHelper<GraphPublication>();
@@ -122,37 +116,7 @@ export function PublicationsPage() {
     [pubs],
   );
 
-  // Paper-grounded facets: publication metadata
-  const FACETS: readonly FacetSpec<GraphPublication>[] = useMemo(
-    () => [
-      {
-        field: "Resource Name",
-        label: "Study",
-        multivalue: true,
-        delimiter: ";",
-      },
-      {
-        field: "Keywords",
-        label: "Keywords",
-        multivalue: true,
-        delimiter: ";",
-      },
-      {
-        field: "Authors",
-        label: "Authors",
-        multivalue: true,
-        delimiter: ";",
-      },
-      {
-        field: "Publication Year",
-        label: "Year",
-        multivalue: false,
-      },
-    ],
-    [],
-  );
-
-  const fieldNames = useMemo(() => FACETS.map((f) => f.field), [FACETS]);
+  const fieldNames = useMemo(() => FACETS.map((f) => f.field), []);
   const { selections, query, setFacet, setQuery, clearAll, totalSelected } =
     useFacets(fieldNames as readonly (keyof GraphPublication & string)[]);
 
@@ -192,14 +156,10 @@ export function PublicationsPage() {
   }, [sc]);
 
   // Rail filtering operates on augmented rows
-  const filtered = useMemo(() => {
-    return allAugmented.filter((p) => {
-      for (const spec of FACETS) {
-        if (!matchesFacet(p, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(p, SEARCH_FIELDS, query);
-    });
-  }, [allAugmented, FACETS, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(allAugmented, FACETS, PUBLICATION_SEARCH_FIELDS, selections, query),
+    [allAugmented, selections, query],
+  );
 
   // Re-augment the *filtered* corpus with hub filter for the graph view
   const graphRows = useMemo<GraphPublication[]>(() => {
@@ -222,7 +182,7 @@ export function PublicationsPage() {
       onClearQuery: () => setQuery(""),
       onClearAll: clearAll,
     }),
-    [query, selections, totalSelected, FACETS, setFacet, setQuery, clearAll],
+    [query, selections, totalSelected, setFacet, setQuery, clearAll],
   );
 
   const columns = useMemo(
@@ -433,6 +393,7 @@ export function PublicationsPage() {
                   {showProvenance ? "Hide provenance columns" : "Show provenance columns"}
                 </button>
               )}
+              <CopyApiLinkButton table="publications" selections={selections} query={query} />
               <ExportButton rows={filtered} filename="publications" />
             </div>
           </div>

@@ -18,8 +18,11 @@ CARD_catalog_v0/
 │   │   ├── lib/               # loaders.ts (per-page TSV loaders), loadPublications.ts, filter.ts, useFacets.ts, export.ts, paperGraph.ts
 │   │   └── components/        # DataTable, FilterRail, PageShell, Chips, KnowledgeGraph, AnalysisPanel, ExportButton
 │   ├── scripts/sync-data.sh   # Copies latest tables/final/*.tsv (+ a few tables/ root + logos) into public/data/ — rerun after pipeline outputs change
-│   ├── backend/main.py        # FastAPI stub: POST /api/analyze proxies Anthropic (keeps API key off browser)
-│   └── netlify/edge-functions/ # analyze.mjs (/api/analyze) — Netlify Edge Function alternative to backend/ for the same AI-analysis proxy
+│   └── netlify/edge-functions/ # analyze.mjs (/api/analyze) — AI-analysis proxy (keeps the Anthropic key off the browser)
+├── api/                       # Read-only HTTP API (FastAPI + DuckDB), not hosted yet
+│   ├── schema.sql           # DDL: tables, keys, link tables, and the api.* views the API reads
+│   ├── build_db.py          # tables/ → catalog.duckdb (generated, gitignored)
+│   └── tables.py            # Search columns and URL filters per table
 ├── app/                       # LEGACY — Streamlit v0 app, not deployed
 │   ├── Home.py
 │   ├── config.py            # DATA_FILES_PTRS, TABLES_DIR, HITS_DIR
@@ -40,9 +43,11 @@ npm install
 npm run sync-data        # copy latest tables/final/*.tsv into web/public/data/
 npm run dev              # http://localhost:5173
 
-# Optional: local AI-analysis backend
-cd web/backend && pip install -r requirements.txt
-ANTHROPIC_API_KEY=sk-ant-... uvicorn main:app --reload --port 8000
+# HTTP API — from api/ (rerun build_db.py after pipeline outputs change)
+pip install -r requirements-dev.txt
+python build_db.py
+uvicorn main:app --reload --port 8000   # docs at http://localhost:8000/docs
+python -m pytest
 
 # App (Streamlit, legacy — reference only)
 streamlit run app/Home.py
@@ -89,6 +94,12 @@ After each stage, the normalizer validates and writes to `tables/final/`. Reject
 `pub_datasets` → `PubDatasetRow` → `pub_datasets_*.tsv`  
 `supplementary` → `SupplementaryRow` → `pub_supplementary_*.tsv`  
 `new_corpus` → `NewCorpusRow` → `new_corpus_*.tsv`
+
+## HTTP API
+
+- **Columns** are defined only in `api/schema.sql` (TSV headers in snake_case). A test checks it against `staging/schemas.py`, so a new pipeline column fails the tests until it is added there.
+- **Resource ids** (`CARD-R0001`) are permanent and live in `tables/resource_ids.tsv`. After adding a resource run `python build_db.py --assign-ids` and commit the file; to rename one, edit its name there too. The build fails if a resource has no id.
+- **Filters:** page facets for every table except SciLite live in `web/src/lib/pageFilters.ts`; the API's copy is `api/tables.py`. When you change one, change the other and add a case to `api/tests/filter_cases.json`, which both `npm test` and `pytest` run.
 
 ## Environment Variables
 
@@ -214,4 +225,4 @@ Concretely: matching on `SciLite Annotations`' `Exact` text (raw entity-mention 
 
 ## Current Status (July 2026)
 
-Branch `from_v0_to_v1` — active migration. All pipeline stages and normalizer are implemented and producing output in `tables/final/`. The React app (`web/`) is the live, deployed frontend — Publications, Resources, Code, Annotations (+ Supplementary/Grants/SciLite sub-routes), and Cellular Models pages are functional, with an AI-analysis proxy (FastAPI + Netlify function) and a Publications "Trends" chart tab. The Streamlit app (`app/`) is kept for reference only. Next milestones: NDD expansion and automated weekly/quarterly cron on server.
+Branch `from_v0_to_v1` — active migration. All pipeline stages and normalizer are implemented and producing output in `tables/final/`. The React app (`web/`) is the live, deployed frontend — Publications, Resources, Code, Annotations (+ Supplementary/Grants/SciLite sub-routes), and Cellular Models pages are functional, with an AI-analysis proxy (Netlify edge function) and a Publications "Trends" chart tab. The Streamlit app (`app/`) is kept for reference only. Next milestones: NDD expansion and automated weekly/quarterly cron on server.

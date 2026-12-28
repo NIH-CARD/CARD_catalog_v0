@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
-interface SynonymGroup {
+export interface SynonymGroup {
   canonical: string;
   synonyms: string[];
 }
 
-function buildLookup(groups: SynonymGroup[]): Map<string, string> {
+export function buildLookup(groups: SynonymGroup[]): Map<string, string> {
   const lookup = new Map<string, string>();
   for (const g of groups) {
     for (const form of new Set([...g.synonyms, g.canonical])) {

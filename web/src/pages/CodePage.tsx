@@ -11,8 +11,8 @@ import { InfoList } from "../components/HoverInfo";
 import { KnowledgeGraph } from "../components/KnowledgeGraph";
 import { FAIR_SCORE_LEGEND, fairScoreColor } from "../lib/graphColors";
 import { PageShell } from "../components/PageShell";
-import { matchesFacet, matchesQuery } from "../lib/filter";
 import { loadCodeRepos } from "../lib/loaders";
+import { CODE_FACETS, CODE_SEARCH_FIELDS, filterRows } from "../lib/pageFilters";
 import { useFacets } from "../lib/useFacets";
 import type { CodeRepo, FacetSpec } from "../types";
 
@@ -23,20 +23,7 @@ const GRAPH_FIELD_OPTIONS = [
   { field: "Resource Name" as const, label: "Resource Name" },
 ];
 
-const FACETS: readonly FacetSpec<CodeRepo>[] = [
-  { field: "Resource Name", label: "Resource Name", multivalue: true, delimiter: ";" },
-  { field: "Languages", multivalue: true },
-  { field: "Data Types", multivalue: true },
-  { field: "Tooling", multivalue: true },
-  { field: "Biomedical Relevance", multivalue: false },
-];
-
-const SEARCH_FIELDS: (keyof CodeRepo & string)[] = [
-  "Resource Name",
-  "Code Summary",
-  "Relevance Rationale",
-  "Owner",
-];
+const FACETS = CODE_FACETS;
 
 const col = createColumnHelper<CodeRepo>();
 
@@ -57,15 +44,10 @@ export function CodePage() {
   const { selections, query, setFacet, setQuery, clearAll, totalSelected } =
     useFacets(fields as readonly (keyof CodeRepo & string)[]);
 
-  const filtered = useMemo(() => {
-    if (!rows) return [];
-    return rows.filter((r) => {
-      for (const spec of FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, SEARCH_FIELDS, query);
-    });
-  }, [rows, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(rows ?? [], FACETS, CODE_SEARCH_FIELDS, selections, query),
+    [rows, selections, query],
+  );
 
   const columns = useMemo(
     () => [

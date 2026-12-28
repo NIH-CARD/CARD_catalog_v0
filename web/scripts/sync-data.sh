@@ -12,13 +12,32 @@ DST_DIR="public/data"
 
 mkdir -p "$DST_DIR"
 
+# Newest path on stdin by the date in its filename (x_20260903_142027.tsv or
+# x-Jun_8_2026.tab). Not by mtime: a fresh git checkout gives every file the same
+# one. api/build_db.py applies the same rule.
+newest_by_name() {
+  awk '
+    {
+      name = $0; sub(/.*\//, "", name); key = ""
+      if (match(name, /[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9](_[0-9][0-9][0-9][0-9][0-9][0-9])?/)) {
+        key = substr(name, RSTART, RLENGTH)
+      } else if (match(name, /[A-Z][a-z][a-z]_[0-9][0-9]?_[0-9][0-9][0-9][0-9]/)) {
+        split(substr(name, RSTART, RLENGTH), d, "_")
+        month = (index("JanFebMarAprMayJunJulAugSepOctNovDec", d[1]) + 2) / 3
+        key = sprintf("%04d%02d%02d", d[3], month, d[2])
+      }
+      if (key != "" && key > best) { best = key; path = $0 }
+    }
+    END { if (path != "") print path }'
+}
+
 # (source_pattern, dst_name, search_dir)
 copy_latest() {
   local pattern="$1"
   local dst="$2"
   local src_dir="$3"
   local latest
-  latest=$(ls -t "$src_dir"/$pattern 2>/dev/null | head -1 || true)
+  latest=$(ls "$src_dir"/$pattern 2>/dev/null | newest_by_name || true)
   if [[ -z "$latest" ]]; then
     echo "WARN: no $pattern in $src_dir — skipping $dst" >&2
     return
