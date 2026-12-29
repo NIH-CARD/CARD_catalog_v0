@@ -63,6 +63,10 @@ python orchestrator.py full_rebuild --force
 python -m staging.normalizer --input tables/hits/pubmed_hits_YYYYMMDD.tsv \
     --target publications --output tables/final/pubmed_central_YYYYMMDD.tsv
 
+# Check Access URLs, then apply the rows you marked "yes" in the report
+python -m pipelines.link_check
+python -m pipelines.link_check --apply tables/hits/link_check_<ts>.tsv
+
 # Firefox profile setup (one-time, for page_navigation)
 python -m pipelines.page_navigation --setup-profile
 ```
@@ -73,6 +77,7 @@ After the pipeline writes new `tables/final/` outputs, run `npm run sync-data` (
 
 | Stage | Input | Output (hits/) | Tool |
 |---|---|---|---|
+| `link_check` | inventory.tab | `link_check_*.tsv` (report only) | HTTP checks + AD Workbench data service |
 | `pubmed_search` | inventory.tab | `pubmed_hits_*.tsv` | scrapers/scrape_publications.py subprocess |
 | `pub_metadata` | pubmed_hits | `pub_datasets_*.tsv`, `pub_supplementary_*.tsv` | data_gatherer (internal pkg) |
 | `github_search` | inventory.tab | `github_hits_*.tsv` | scrapers/scrape_github.py subprocess |

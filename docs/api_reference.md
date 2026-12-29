@@ -371,6 +371,21 @@ Adds columns: `Biomedical Relevance`, `Code Summary`, `Data Types`, `Tooling`.
 
 ---
 
+## `pipelines.link_check`
+
+### `class LinkCheckStage(PipelineStage)`
+
+Checks every resource's Access URL and writes a report with a status per resource: `ok`, `moved`, `broken`, `blocked` (the site refuses automated checks) or `unclear`. Dead AD Workbench pages still return HTTP 200, so those are checked through the site's own data service, and the report suggests the listed dataset with the closest title.
+
+The stage never edits the inventory. Review the report, write `yes` in `Approved` for the rows to accept, then apply them:
+
+```bash
+python -m pipelines.link_check
+python -m pipelines.link_check --apply tables/hits/link_check_<ts>.tsv
+```
+
+---
+
 ## `pipelines.page_navigation`
 
 ### `class PageNavigationStage(PipelineStage)`
