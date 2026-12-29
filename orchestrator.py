@@ -451,6 +451,17 @@ def run_full_rebuild(
     # iteration where reusing stale discoveries isn't wanted.
     include_page_navigation_output = True
 
+    # --- Stage 0: Access URL check (report only, never edits the inventory) ---
+    from pipelines.link_check import LinkCheckStage
+    run_stage(
+        "link_check", LinkCheckStage(),
+        input_path=inventory,
+        hits_pattern="link_check_*.tsv",
+        stage_kwargs=dict(log_file=log_file),
+        skip_stages=skip_stages,
+        force=force,
+    )
+
     # --- Stage 1: PubMed ---
     if misc_mode:
         pubmed_hits = _run_multi_method_pubmed_search(

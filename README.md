@@ -35,6 +35,7 @@ The diagram above, as `orchestrator.py` runs it. Each stage writes to `tables/hi
 
 | # | Stage | What it does |
 |---|---|---|
+| 0 | `link_check` | Checks every resource's Access URL and suggests replacements for dead AD Workbench pages; report only, applied after review |
 | 1 | `pubmed_search` | Discovery: PubMed/PMC queries (v2–v5), Paperclip agentic search, resource page navigation |
 | 2 | verification | Checks every candidate (resource, paper) link against the full text (vLLM); confirmed links form the publications table |
 | 3 | `prefetch_articles` | Shared PMC full-text cache (`tables/cache/pub_fulltext_cache.parquet`) for the stages below |

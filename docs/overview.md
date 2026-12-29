@@ -65,6 +65,7 @@ The pipeline is a staged DAG. Each stage is independently restartable: if a toda
 
 | Stage | Input | Output (hits/) | Description |
 |---|---|---|---|
+| `link_check` | inventory.tab | `link_check_*.tsv` | Access URL check; report only, no AI, no `tables/final/` output |
 | `pubmed_search` | inventory.tab | `pubmed_hits_*.tsv` | PubMed search (3-year window) |
 | *(prefetch)* | pubmed_hits | `tables/cache/pub_fulltext_cache.parquet` | Shared full-text fetch for every PMC article, once, before the 4 stages below run |
 | `pub_datasets` | pubmed_hits | `pub_datasets_*.tsv` | Dataset extraction from PMC articles (DataGatherer + Haiku); runs concurrently with the 3 stages below |
