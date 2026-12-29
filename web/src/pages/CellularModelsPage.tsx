@@ -9,10 +9,10 @@ import { GraphControls, buildEdgeFields } from "../components/GraphControls";
 import { InfoList } from "../components/HoverInfo";
 import { KnowledgeGraph } from "../components/KnowledgeGraph";
 import { PageShell } from "../components/PageShell";
-import { matchesFacet, matchesQuery } from "../lib/filter";
 import { loadCellularModels } from "../lib/loaders";
+import { CELLULAR_FACETS, CELLULAR_SEARCH_FIELDS, filterRows } from "../lib/pageFilters";
 import { useFacets } from "../lib/useFacets";
-import type { CellularModel, FacetSpec } from "../types";
+import type { CellularModel } from "../types";
 
 const GRAPH_FIELD_OPTIONS = [
   { field: "Gene" as const, label: "Gene" },
@@ -22,22 +22,7 @@ const GRAPH_FIELD_OPTIONS = [
   { field: "Genotype" as const, label: "Genotype" },
 ];
 
-const FACETS: readonly FacetSpec<CellularModel>[] = [
-  { field: "Gene", multivalue: false },
-  { field: "Condition", multivalue: false },
-  { field: "Parental Line", multivalue: false },
-  { field: "Genotype", multivalue: false },
-];
-
-const SEARCH_FIELDS: (keyof CellularModel & string)[] = [
-  "Product Code",
-  "Gene",
-  "Gene Variant",
-  "Condition",
-  "Other Names",
-  "About this gene",
-  "About this variant",
-];
+const FACETS = CELLULAR_FACETS;
 
 const col = createColumnHelper<CellularModel>();
 
@@ -67,15 +52,10 @@ export function CellularModelsPage() {
   const { selections, query, setFacet, setQuery, clearAll, totalSelected } =
     useFacets(fields as readonly (keyof CellularModel & string)[]);
 
-  const filtered = useMemo(() => {
-    if (!rows) return [];
-    return rows.filter((r) => {
-      for (const spec of FACETS) {
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, SEARCH_FIELDS, query);
-    });
-  }, [rows, selections, query]);
+  const filtered = useMemo(
+    () => filterRows(rows ?? [], FACETS, CELLULAR_SEARCH_FIELDS, selections, query),
+    [rows, selections, query],
+  );
 
   const stats = useMemo(() => ({
     total: filtered.length,

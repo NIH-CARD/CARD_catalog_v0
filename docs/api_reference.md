@@ -745,7 +745,7 @@ Load the latest FAIR compliance log from `tables/`. Cached for 1 hour.
 
 | Variable | Required by | Description |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | `repo_analysis`, `pub_datasets`, `pub_supplementary`, `pub_grants`, `pub_software`, `page_navigation`, `web/backend` (React app AI-analysis proxy) | Anthropic API key |
+| `ANTHROPIC_API_KEY` | `repo_analysis`, `pub_datasets`, `pub_supplementary`, `pub_grants`, `pub_software`, `page_navigation`, React app AI-analysis proxy (Netlify edge function) | Anthropic API key |
 | `NCBI_API_KEY` | `pubmed_search` | NCBI Entrez API key (optional; raises rate limits from 3/s to 10/s) |
 | `GITHUB_TOKEN` | `github_search` | GitHub personal access token (required for GitHub scraping) |
 | `FIREFOX_PROFILE_DIR` | `page_navigation` | Path to pre-authenticated Firefox profile |

@@ -1,0 +1,876 @@
+{
+  "synonyms": {
+    "disease": [
+      {
+        "canonical": "Lewy Body Dementia",
+        "synonyms": [
+          "DLB",
+          "Dementia with Lewy bodies"
+        ]
+      },
+      {
+        "canonical": "Alzheimer's Disease",
+        "synonyms": [
+          "AD"
+        ]
+      }
+    ],
+    "modality": [
+      {
+        "canonical": "Whole Genome Sequencing",
+        "synonyms": [
+          "WGS",
+          "Whole-genome sequencing"
+        ]
+      }
+    ]
+  },
+  "tables": {
+    "resources": {
+      "key": "Resource Name",
+      "rows": [
+        {
+          "Resource Name": "Alpha Study",
+          "Abbreviation": "ALPHA",
+          "Resource Type": "Data Repository,Biorepository",
+          "Diseases Included": "DLB; Normal Controls",
+          "Coarse Data Modality": "clinical, genetics",
+          "Granular Data Modality": "WGS; MRI",
+          "FAIR Compliance Notes": "Excellent FAIR compliance",
+          "Notes": "",
+          "Is Part Of": ""
+        },
+        {
+          "Resource Name": "Beta Cohort",
+          "Abbreviation": "BETA",
+          "Resource Type": "Data Repository",
+          "Diseases Included": "Alzheimer's Disease;AD",
+          "Coarse Data Modality": "imaging",
+          "Granular Data Modality": "MRI",
+          "FAIR Compliance Notes": "Strong, though not excellent",
+          "Notes": "Mirror of RNA-seq data",
+          "Is Part Of": "ALPHA"
+        },
+        {
+          "Resource Name": "Gamma Bank",
+          "Abbreviation": "GAMMA",
+          "Resource Type": "Biorepository",
+          "Diseases Included": "dementia with lewy bodies",
+          "Coarse Data Modality": "genetics",
+          "Granular Data Modality": "Whole-genome sequencing",
+          "FAIR Compliance Notes": "",
+          "Notes": "",
+          "Is Part Of": "ALPHA; BETA"
+        },
+        {
+          "Resource Name": "Delta \"Quoted\" Set",
+          "Abbreviation": "DELTA",
+          "Resource Type": "Knowledge Portal",
+          "Diseases Included": "Parkinson's Disease",
+          "Coarse Data Modality": "clinical",
+          "Granular Data Modality": "Survey",
+          "FAIR Compliance Notes": "Moderate compliance",
+          "Notes": "",
+          "Is Part Of": ""
+        }
+      ],
+      "cases": [
+        {
+          "name": "no filters",
+          "filters": {},
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Beta Cohort",
+            "Gamma Bank",
+            "Delta \"Quoted\" Set"
+          ]
+        },
+        {
+          "name": "canonical disease matches every synonym",
+          "filters": {
+            "disease": [
+              "Lewy Body Dementia"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Gamma Bank"
+          ]
+        },
+        {
+          "name": "part of a disease name does not match",
+          "filters": {
+            "disease": [
+              "Lewy"
+            ]
+          },
+          "q": "",
+          "expect": []
+        },
+        {
+          "name": "values within a filter are OR-ed",
+          "filters": {
+            "disease": [
+              "Lewy Body Dementia",
+              "Parkinson's Disease"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Gamma Bank",
+            "Delta \"Quoted\" Set"
+          ]
+        },
+        {
+          "name": "different filters are AND-ed",
+          "filters": {
+            "disease": [
+              "Lewy Body Dementia"
+            ],
+            "type": [
+              "Data Repository"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study"
+          ]
+        },
+        {
+          "name": "coarse modality splits on commas",
+          "filters": {
+            "modality": [
+              "genetics"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Gamma Bank"
+          ]
+        },
+        {
+          "name": "granular modality uses synonyms",
+          "filters": {
+            "granular_modality": [
+              "Whole Genome Sequencing"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Gamma Bank"
+          ]
+        },
+        {
+          "name": "FAIR level reads the start of the note",
+          "filters": {
+            "fair": [
+              "Excellent"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study"
+          ]
+        },
+        {
+          "name": "unlisted FAIR wording is Not rated, an empty note is nothing",
+          "filters": {
+            "fair": [
+              "Not rated"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Delta \"Quoted\" Set"
+          ]
+        },
+        {
+          "name": "part of includes the parent",
+          "filters": {
+            "part_of": [
+              "ALPHA"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Alpha Study",
+            "Beta Cohort",
+            "Gamma Bank"
+          ]
+        },
+        {
+          "name": "part of combines with other filters",
+          "filters": {
+            "part_of": [
+              "ALPHA"
+            ],
+            "modality": [
+              "imaging"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Beta Cohort"
+          ]
+        },
+        {
+          "name": "search ignores case and reads notes",
+          "filters": {},
+          "q": "rna-SEQ",
+          "expect": [
+            "Beta Cohort"
+          ]
+        },
+        {
+          "name": "search is a regular expression",
+          "filters": {},
+          "q": "^(alpha|gamma) ",
+          "expect": [
+            "Alpha Study",
+            "Gamma Bank"
+          ]
+        },
+        {
+          "name": "search does not read diseases",
+          "filters": {},
+          "q": "parkinson",
+          "expect": []
+        },
+        {
+          "name": "search combines with filters",
+          "filters": {
+            "type": [
+              "Data Repository"
+            ]
+          },
+          "q": "cohort",
+          "expect": [
+            "Beta Cohort"
+          ]
+        }
+      ]
+    },
+    "publications": {
+      "key": "Title",
+      "rows": [
+        {
+          "Title": "Paper One",
+          "Abstract": "Tau imaging",
+          "Authors": "Doe Jane; Roe Sam",
+          "Keywords": "tau; PET",
+          "Resource Name": "Alpha Study;Beta Cohort",
+          "Publication Date": "2025-Apr-00"
+        },
+        {
+          "Title": "Paper Two",
+          "Abstract": "",
+          "Authors": "Roe Sam",
+          "Keywords": "Tau",
+          "Resource Name": "Beta Cohort",
+          "Publication Date": "2026 Jan 21"
+        },
+        {
+          "Title": "Paper Three",
+          "Abstract": "Genetics",
+          "Authors": "Poe Ann",
+          "Keywords": "",
+          "Resource Name": "Gamma Bank",
+          "Publication Date": ""
+        }
+      ],
+      "cases": [
+        {
+          "name": "resource",
+          "filters": {
+            "resource": [
+              "Beta Cohort"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Paper One",
+            "Paper Two"
+          ]
+        },
+        {
+          "name": "keywords are case-sensitive",
+          "filters": {
+            "keyword": [
+              "tau"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Paper One"
+          ]
+        },
+        {
+          "name": "author",
+          "filters": {
+            "author": [
+              "Roe Sam"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Paper One",
+            "Paper Two"
+          ]
+        },
+        {
+          "name": "year comes from any date style",
+          "filters": {
+            "year": [
+              "2025",
+              "2026"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "Paper One",
+            "Paper Two"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "tau",
+          "expect": [
+            "Paper One",
+            "Paper Two"
+          ]
+        }
+      ]
+    },
+    "datasets": {
+      "key": "dataset_identifier",
+      "rows": [
+        {
+          "dataset_identifier": "GSE1",
+          "data_repository": "geo",
+          "citation_type": "Primary",
+          "dataset_keywords": "RNA,brain",
+          "dataset_context_from_paper": "cortex",
+          "pub_title": "Paper One",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1/"
+        },
+        {
+          "dataset_identifier": "syn2",
+          "data_repository": "synapse",
+          "citation_type": "Secondary",
+          "dataset_keywords": "brain, blood",
+          "dataset_context_from_paper": "",
+          "pub_title": "Paper Two",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12/"
+        }
+      ],
+      "cases": [
+        {
+          "name": "repository",
+          "filters": {
+            "repository": [
+              "geo"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "GSE1"
+          ]
+        },
+        {
+          "name": "citation type",
+          "filters": {
+            "citation_type": [
+              "Secondary"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "syn2"
+          ]
+        },
+        {
+          "name": "keywords split on commas",
+          "filters": {
+            "keyword": [
+              "brain"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "GSE1",
+            "syn2"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "cortex",
+          "expect": [
+            "GSE1"
+          ]
+        }
+      ]
+    },
+    "code_repos": {
+      "key": "Repository Link",
+      "rows": [
+        {
+          "Repository Link": "gh/a",
+          "Resource Name": "Alpha Study;Beta Cohort",
+          "Languages": "Python; R",
+          "Data Types": "MRI; PET",
+          "Tooling": "FSL",
+          "Biomedical Relevance": "YES",
+          "Code Summary": "Tau maps",
+          "Relevance Rationale": "",
+          "Owner": "lab-a"
+        },
+        {
+          "Repository Link": "gh/b",
+          "Resource Name": "Beta Cohort",
+          "Languages": "R",
+          "Data Types": "RNA-seq",
+          "Tooling": "Seurat; FSL",
+          "Biomedical Relevance": "NO",
+          "Code Summary": "",
+          "Relevance Rationale": "Not tau related",
+          "Owner": "lab-b"
+        }
+      ],
+      "cases": [
+        {
+          "name": "resource",
+          "filters": {
+            "resource": [
+              "Beta Cohort"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "gh/a",
+            "gh/b"
+          ]
+        },
+        {
+          "name": "language",
+          "filters": {
+            "language": [
+              "Python"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "gh/a"
+          ]
+        },
+        {
+          "name": "data type",
+          "filters": {
+            "data_type": [
+              "RNA-seq"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "gh/b"
+          ]
+        },
+        {
+          "name": "tooling and relevance",
+          "filters": {
+            "tooling": [
+              "FSL"
+            ],
+            "relevance": [
+              "NO"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "gh/b"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "tau",
+          "expect": [
+            "gh/a",
+            "gh/b"
+          ]
+        },
+        {
+          "name": "search does not read languages",
+          "filters": {},
+          "q": "python",
+          "expect": []
+        }
+      ]
+    },
+    "cellular_models": {
+      "key": "Product Code",
+      "rows": [
+        {
+          "Product Code": "J1",
+          "Parental Line": "KOLF2.1J",
+          "Gene": "FUS",
+          "Gene Variant": "R495X",
+          "Genotype": "SNV/SNV",
+          "Condition": "ALS; FTD",
+          "Other Names": "",
+          "About this gene": "RNA-binding",
+          "About this variant": ""
+        },
+        {
+          "Product Code": "J2",
+          "Parental Line": "KOLF2.1J",
+          "Gene": "APP",
+          "Gene Variant": "",
+          "Genotype": "WT/SNV",
+          "Condition": "0",
+          "Other Names": "",
+          "About this gene": "",
+          "About this variant": ""
+        }
+      ],
+      "cases": [
+        {
+          "name": "gene",
+          "filters": {
+            "gene": [
+              "FUS"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "J1"
+          ]
+        },
+        {
+          "name": "condition is one whole value",
+          "filters": {
+            "condition": [
+              "ALS"
+            ]
+          },
+          "q": "",
+          "expect": []
+        },
+        {
+          "name": "full condition",
+          "filters": {
+            "condition": [
+              "ALS; FTD"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "J1"
+          ]
+        },
+        {
+          "name": "line and genotype",
+          "filters": {
+            "parental_line": [
+              "KOLF2.1J"
+            ],
+            "genotype": [
+              "WT/SNV"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "J2"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "rna",
+          "expect": [
+            "J1"
+          ]
+        }
+      ]
+    },
+    "supplementary": {
+      "key": "link",
+      "rows": [
+        {
+          "link": "s1.docx",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1/",
+          "title": "Table 1",
+          "content_type": "local-data",
+          "caption": "",
+          "description": "Cohort",
+          "source_section": "methods",
+          "file_extension": "docx"
+        },
+        {
+          "link": "s2.csv",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12/",
+          "title": "",
+          "content_type": "link",
+          "caption": "Cohort list",
+          "description": "",
+          "source_section": "",
+          "file_extension": "csv"
+        }
+      ],
+      "cases": [
+        {
+          "name": "extension",
+          "filters": {
+            "extension": [
+              "csv"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "s2.csv"
+          ]
+        },
+        {
+          "name": "content type",
+          "filters": {
+            "content_type": [
+              "local-data"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "s1.docx"
+          ]
+        },
+        {
+          "name": "section",
+          "filters": {
+            "section": [
+              "methods"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "s1.docx"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "cohort",
+          "expect": [
+            "s1.docx",
+            "s2.csv"
+          ]
+        }
+      ]
+    },
+    "grants": {
+      "key": "grant_number",
+      "rows": [
+        {
+          "grant_number": "U19",
+          "funder_name": "National Institute on Aging (NIA)",
+          "recipient": "ADNI",
+          "funding_context_from_paper": "Funded by NIA",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1/"
+        },
+        {
+          "grant_number": "R01",
+          "funder_name": "NINDS",
+          "recipient": "",
+          "funding_context_from_paper": "",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12/"
+        }
+      ],
+      "cases": [
+        {
+          "name": "funder",
+          "filters": {
+            "funder": [
+              "NINDS"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "R01"
+          ]
+        },
+        {
+          "name": "grant number",
+          "filters": {
+            "grant_number": [
+              "U19",
+              "R01"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "U19",
+            "R01"
+          ]
+        },
+        {
+          "name": "recipient",
+          "filters": {
+            "recipient": [
+              "ADNI"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "U19"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "\\(NIA\\)",
+          "expect": [
+            "U19"
+          ]
+        }
+      ]
+    },
+    "software": {
+      "key": "software_name",
+      "rows": [
+        {
+          "software_name": "ToolA",
+          "version": "1.8",
+          "mention_type": "used",
+          "context_from_paper": "Ran ToolA",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1/"
+        },
+        {
+          "software_name": "ToolB",
+          "version": "n/a",
+          "mention_type": "created",
+          "context_from_paper": "",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12/"
+        }
+      ],
+      "cases": [
+        {
+          "name": "name",
+          "filters": {
+            "name": [
+              "ToolA"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolA"
+          ]
+        },
+        {
+          "name": "version",
+          "filters": {
+            "version": [
+              "n/a"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolB"
+          ]
+        },
+        {
+          "name": "mention type",
+          "filters": {
+            "mention_type": [
+              "used",
+              "created"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolA",
+            "ToolB"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "^ran",
+          "expect": [
+            "ToolA"
+          ]
+        }
+      ]
+    },
+    "models": {
+      "key": "model_name",
+      "rows": [
+        {
+          "model_name": "ToolA",
+          "version": "1.8",
+          "mention_type": "used",
+          "context_from_paper": "Ran ToolA",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1/"
+        },
+        {
+          "model_name": "ToolB",
+          "version": "n/a",
+          "mention_type": "created",
+          "context_from_paper": "",
+          "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12/"
+        }
+      ],
+      "cases": [
+        {
+          "name": "name",
+          "filters": {
+            "name": [
+              "ToolA"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolA"
+          ]
+        },
+        {
+          "name": "version",
+          "filters": {
+            "version": [
+              "n/a"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolB"
+          ]
+        },
+        {
+          "name": "mention type",
+          "filters": {
+            "mention_type": [
+              "used",
+              "created"
+            ]
+          },
+          "q": "",
+          "expect": [
+            "ToolA",
+            "ToolB"
+          ]
+        },
+        {
+          "name": "search",
+          "filters": {},
+          "q": "^ran",
+          "expect": [
+            "ToolA"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -7,15 +7,16 @@ import { FilterRail } from "../components/FilterRail";
 import { GraphControls, buildEdgeFields } from "../components/GraphControls";
 import { InfoList } from "../components/HoverInfo";
 import { KnowledgeGraph } from "../components/KnowledgeGraph";
-import { FAIR_LEVEL_LEGEND, fairLevel, fairLevelColor } from "../lib/graphColors";
+import { FAIR_LEVEL_LEGEND, fairLevelColor } from "../lib/graphColors";
 import { AnalysisPanel } from "../components/AnalysisPanel";
+import { CopyApiLinkButton } from "../components/CopyApiLinkButton";
 import { ExportButton } from "../components/ExportButton";
 import { PageShell } from "../components/PageShell";
-import { matchesFacet, matchesQuery } from "../lib/filter";
 import { loadResources } from "../lib/loaders";
+import { filterResources, resourceFacets } from "../lib/pageFilters";
 import { useDiseaseCanonicalizer, useModalityCanonicalizer } from "../lib/synonyms";
 import { useFacets } from "../lib/useFacets";
-import type { FacetSpec, Resource } from "../types";
+import type { Resource } from "../types";
 
 const GRAPH_FIELD_OPTIONS: readonly { field: keyof Resource & string; label?: string; delimiter?: string }[] = [
   { field: "Diseases Included", delimiter: ";" },
@@ -23,8 +24,6 @@ const GRAPH_FIELD_OPTIONS: readonly { field: keyof Resource & string; label?: st
   { field: "Granular Data Modality", delimiter: ";" },
   { field: "Resource Type", delimiter: "," },
 ];
-
-const PART_OF_SPEC: FacetSpec<Resource> = { field: "Is Part Of", multivalue: true, delimiter: ";" };
 
 // Field names only, for useFacets — stable regardless of when the synonym
 // tables (used below to build the real FACETS specs) finish loading.
@@ -36,13 +35,6 @@ const FACET_FIELDS = [
   "FAIR Compliance Notes",
   "Is Part Of",
 ] as const;
-
-const SEARCH_FIELDS: (keyof Resource & string)[] = [
-  "Resource Name",
-  "Abbreviation",
-  "Notes",
-  "FAIR Compliance Notes",
-];
 
 const col = createColumnHelper<Resource>();
 
@@ -68,37 +60,15 @@ export function ResourcesPage() {
 
   const canonicalizeModality = useModalityCanonicalizer();
   const canonicalizeDisease = useDiseaseCanonicalizer();
-  const FACETS: readonly FacetSpec<Resource>[] = useMemo(
-    () => [
-      { field: "Resource Type", multivalue: true, delimiter: "," },
-      { field: "Diseases Included", multivalue: true, canonicalize: canonicalizeDisease },
-      { field: "Coarse Data Modality", multivalue: true, delimiter: "," },
-      { field: "Granular Data Modality", multivalue: true, canonicalize: canonicalizeModality },
-      { field: "FAIR Compliance Notes", label: "FAIR Compliance", canonicalize: fairLevel },
-      PART_OF_SPEC,
-    ],
+  const FACETS = useMemo(
+    () => resourceFacets(canonicalizeDisease, canonicalizeModality),
     [canonicalizeDisease, canonicalizeModality],
   );
 
-  const filtered = useMemo(() => {
-    if (!rows) return [];
-    const partOfSel = selections["Is Part Of"] ?? new Set<string>();
-    return rows.filter((r) => {
-      for (const spec of FACETS) {
-        if (spec.field === "Is Part Of") {
-          // When filtering by parent, include child resources AND the parent itself
-          if (partOfSel.size > 0) {
-            const isChild = matchesFacet(r, PART_OF_SPEC, partOfSel);
-            const isParent = partOfSel.has(r.Abbreviation);
-            if (!isChild && !isParent) return false;
-          }
-          continue;
-        }
-        if (!matchesFacet(r, spec, selections[spec.field] ?? new Set())) return false;
-      }
-      return matchesQuery(r, SEARCH_FIELDS, query);
-    });
-  }, [rows, selections, query]);
+  const filtered = useMemo(
+    () => filterResources(rows ?? [], FACETS, selections, query),
+    [rows, FACETS, selections, query],
+  );
 
   const columns = useMemo(
     () => [
@@ -256,7 +226,10 @@ export function ResourcesPage() {
               </button>
             ))}
           </div>
-            <ExportButton rows={filtered} filename="resources" />
+            <div className="flex items-center gap-2">
+              <CopyApiLinkButton table="resources" selections={selections} query={query} />
+              <ExportButton rows={filtered} filename="resources" />
+            </div>
           </div>
           {view === "table" ? (
             <DataTable<Resource> rows={filtered} columns={columns} />

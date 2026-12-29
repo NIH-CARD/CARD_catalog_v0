@@ -1,5 +1,9 @@
 # CARD Catalog — GCP Migration
 
+> **Update, December 2026:** the catalog is read-only between pipeline runs, so the query API uses a
+> DuckDB file built from `tables/` (`api/`) instead of Cloud SQL Postgres. This replaces Phase 1 and most
+> of Phase 2 below. Postgres becomes worth it if people start editing records directly.
+
 ## Context
 
 CARD Catalog's data currently lives entirely as git-committed flat files: the pipeline (`orchestrator.py` + `pipelines/*.py` + `staging/normalizer.py`) writes validated TSVs to `tables/final/`, and the React SPA (`web/`) fetches those TSVs client-side (papaparse) with all filtering done in the browser. This surfaced as a real problem in practice: `scilite_annotations.tsv` (250MB+ and growing) already gets flagged as a scaling risk in `web/README.md`, and there's no automation at all — `orchestrator.py` has only ever been run manually on a laptop, despite `docs/getting_started.md`/`docs/overview.md` documenting an intended (never-deployed) crontab schedule. The app is also hosted on Netlify today, deployed separately from everything else.
